@@ -1,0 +1,1114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>THE ISLAND | Survival Story</title> 
+<style>
+* {
+    box-sizing: border-box;
+}
+:root {
+    --ink: #111;
+    --paper: #fff;
+    --rule: #111;
+    --muted: #555;
+}
+body {
+    position: relative;
+    isolation: isolate;
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: "Segoe Print", "Comic Sans MS", cursive;
+}
+body::before {
+    content: "";
+    position: fixed;
+    z-index: 0;
+    inset: -10%;
+    pointer-events: none;
+    opacity: 0.22;
+    background: repeating-radial-gradient(
+        ellipse at 50% 110%,
+        transparent 0 42px,
+        rgba(0, 0, 0, 0.12) 43px 44px,
+        transparent 45px 88px
+    );
+    animation: wave-drift 22s ease-in-out infinite alternate;
+}
+@keyframes wave-drift {
+    from { transform: translateX(-1.5%); }
+    to { transform: translateX(1.5%); }
+}
+header {
+    position: relative;
+    z-index: 1;
+    max-width: 950px;
+    margin: 0 auto;
+    padding: 26px 20px 18px;
+    border-bottom: 1px solid var(--rule);
+}
+header h1 {
+    font-family: "Segoe Print", "Comic Sans MS", cursive;
+    font-size: clamp(38px, 8vw, 82px);
+    font-weight: normal;
+    line-height: 0.82;
+    letter-spacing: 1px;
+    margin: 0 0 14px;
+    text-transform: uppercase;
+}
+header p {
+    color: var(--muted);
+    letter-spacing: 6px;
+    font-size: 12px;
+    margin: 0;
+}
+.sound-control {
+    position: absolute;
+    top: 18px;
+    right: 20px;
+    background: transparent;
+    border: 1px solid var(--rule);
+    color: var(--ink);
+    padding: 8px 10px;
+    font-family: "Segoe Print", "Comic Sans MS", cursive;
+    font-size: 11px;
+    letter-spacing: 1px;
+    cursor: pointer;
+}
+.sound-control:hover {
+    background: var(--ink);
+    color: var(--paper);
+}
+.typing-cursor::after {
+    content: "_";
+    margin-left: 2px;
+    animation: blink 0.7s steps(1) infinite;
+}
+@keyframes blink {
+    50% { opacity: 0; }
+}
+.container {
+    position: relative;
+    z-index: 1;
+    max-width: 950px;
+    margin: 0 auto;
+    padding: 20px;
+}
+.panel {
+    background: transparent;
+    border: 1.5px solid var(--rule);
+    border-radius: 12px 8px 13px 9px / 8px 13px 9px 12px;
+    padding: 24px;
+    margin-bottom: 18px;
+}
+#game {
+    scroll-margin-top: 20px;
+}
+h2 {
+    color: var(--ink);
+    font-family: "Segoe Print", "Comic Sans MS", cursive;
+    font-weight: normal;
+    letter-spacing: 0;
+}
+.chapter-label {
+    color: var(--muted);
+    font-size: 12px;
+    letter-spacing: 2px;
+}
+.story {
+    max-width: 760px;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 19px;
+    line-height: 1.75;
+    white-space: pre-line;
+    color: var(--ink);
+}
+.stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 18px;
+}
+.stat {
+    background: transparent;
+    padding: 10px 0 4px;
+    border-top: 1px solid var(--rule);
+    border-radius: 0;
+}
+.stat-name {
+    font-size: 10px;
+    color: var(--muted);
+    margin-bottom: 12px;
+    letter-spacing: 1px;
+}
+.bar {
+    height: 7px;
+    background: #eee;
+    border: 1px solid var(--ink);
+    border-radius: 4px 2px 5px 3px;
+    overflow: hidden;
+}
+.fill {
+    height: 100%;
+    width: 50%;
+    background: var(--ink);
+    transition: width 0.3s;
+}
+.stat-value {
+    margin-top: 7px;
+    font-size: 11px;
+    text-align: right;
+}
+.choices {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 28px;
+}
+button {
+    background: transparent;
+    border: 2px solid var(--rule);
+    color: var(--ink);
+    padding: 14px 16px;
+    text-align: left;
+    font-family: "Segoe Print", "Comic Sans MS", cursive;
+    font-size: 14px;
+    letter-spacing: 0;
+    cursor: pointer;
+    border-radius: 12px 8px 14px 9px / 8px 13px 9px 12px;
+    transition: 0.2s;
+}
+button:hover {
+    background: var(--ink);
+    color: var(--paper);
+    transform: rotate(-1deg);
+}
+button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+.game-toolbar {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 20px;
+}
+.game-toolbar h2 {
+    margin: 8px 0 0;
+}
+.settings-toggle {
+    padding: 8px 12px;
+    font-size: 12px;
+    white-space: nowrap;
+}
+.game-settings {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    margin-bottom: 22px;
+    padding: 14px;
+    border: 1px solid #777;
+    border-radius: 10px 7px 12px 8px;
+}
+.game-settings.hidden {
+    display: none;
+}
+.setting-group {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    color: #333;
+    font-size: 12px;
+}
+.setting-group select {
+    width: 100%;
+    padding: 7px 8px;
+    border: 1.5px solid #111;
+    border-radius: 8px 5px 9px 6px;
+    background: #fff;
+    color: #111;
+    font: inherit;
+}
+.setting-audio {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+}
+.setting-audio input {
+    width: 17px;
+    height: 17px;
+    accent-color: #111;
+}
+body[data-story-size="small"] .story {
+    font-size: 16px;
+}
+body[data-story-size="large"] .story {
+    font-size: 23px;
+}
+.skip-typing {
+    display: block;
+    width: auto;
+    padding: 7px 10px;
+    margin: 10px 0;
+    color: var(--muted);
+    border-color: #777;
+    font-size: 10px;
+}
+.skip-typing:hover {
+    transform: none;
+}
+.feedback {
+    max-width: 760px;
+    color: var(--muted);
+    border-left: 2px solid var(--rule);
+    padding-left: 14px;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 16px;
+    margin-top: 20px;
+    line-height: 1.6;
+}
+.hidden {
+    display: none;
+}
+#ending {
+    text-align: center;
+}
+#ending h2 {
+    max-width: 760px;
+    margin: 12px auto 20px;
+    font-size: clamp(28px, 7vw, 48px);
+    line-height: 1;
+}
+.restart {
+    text-align: center;
+    background: transparent;
+    border-color: var(--ink);
+    color: var(--ink);
+    margin-top: 20px;
+}
+footer {
+    position: relative;
+    z-index: 1;
+    text-align: center;
+    color: var(--muted);
+    font-size: 10px;
+    letter-spacing: 2px;
+    padding: 24px;
+}
+body.home-mode {
+    --ink: #111;
+    --paper: #fff;
+    --rule: #111;
+    --muted: #555;
+    background: #fff;
+    color: #111;
+}
+body.home-mode header {
+    height: 0;
+    padding: 0;
+    border: 0;
+}
+body.home-mode header h1,
+body.home-mode header p {
+    display: none;
+}
+.home-screen {
+    min-height: calc(100vh - 120px);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 35px 20px;
+}
+.home-screen h2 {
+    margin: 18px 0;
+    color: #111;
+    font-family: "Segoe Print", "Comic Sans MS", cursive;
+    font-size: clamp(52px, 12vw, 96px);
+    font-weight: normal;
+    letter-spacing: 1px;
+    line-height: 1;
+    text-transform: lowercase;
+    transform: rotate(-2deg);
+}
+.home-subtitle {
+    margin: 0;
+    color: #333;
+    font-family: "Segoe Print", "Comic Sans MS", cursive;
+    font-size: 16px;
+}
+.home-actions {
+    display: flex;
+    justify-content: center;
+    gap: 18px;
+    margin-top: 34px;
+}
+.home-actions button {
+    min-width: 126px;
+    padding: 11px 22px;
+    border: 2px solid #111;
+    border-radius: 13px 9px 15px 8px / 9px 14px 8px 12px;
+    background: transparent;
+    color: #111;
+    font-family: "Segoe Print", "Comic Sans MS", cursive;
+    font-size: 15px;
+    letter-spacing: 1px;
+    text-align: center;
+}
+.home-actions .credits-button {
+    transform: rotate(1.5deg);
+}
+.home-actions .play-button {
+    transform: rotate(-1.5deg);
+}
+.home-actions button:hover {
+    background: #111;
+    color: #fff;
+    transform: rotate(0) scale(1.03);
+}
+.home-credits {
+    margin-top: 24px;
+    padding: 12px 20px;
+    border: 1px solid #111;
+    border-radius: 10px 7px 12px 8px;
+    color: #222;
+    font-family: "Segoe Print", "Comic Sans MS", cursive;
+    font-size: 13px;
+    line-height: 1.8;
+}
+.suspense-screen {
+    min-height: 45vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+}
+.suspense-screen.hidden {
+    display: none;
+}
+.suspense-message {
+    margin-top: 18px;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: clamp(24px, 5vw, 42px);
+}
+.suspense-dots {
+    display: inline-block;
+    width: 1.5em;
+    text-align: left;
+    animation: suspense-pulse 0.6s steps(1) infinite;
+}
+@keyframes suspense-pulse {
+    50% { opacity: 0.25; }
+}
+@media(max-width: 600px) {
+    .stats {
+        grid-template-columns: repeat(2, 1fr);
+    }
+    header h1 {
+        font-size: 27px;
+    }
+    .story {
+        font-size: 16px;
+    }
+    .home-actions {
+        gap: 12px;
+    }
+    .home-actions button {
+        min-width: 112px;
+        padding: 10px 16px;
+    }
+    .game-settings {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+    .game-toolbar {
+        align-items: center;
+    }
+}
+@media(prefers-reduced-motion: reduce) {
+    body::before {
+        animation: none;
+    }
+}
+</style>
+</head>
+<body class="home-mode">
+<header>
+    <h1>THE ISLAND</h1>
+    <p>FIELD RECORD / INCIDENT 01</p>
+    <button class="sound-control" id="soundControl" type="button" onclick="toggleSound()">SOUND OFF</button>
+</header>
+<div class="container">
+    <section class="home-screen" id="homeScreen">
+        <p class="home-subtitle">A SURVIVAL STORY</p>
+        <h2>the island</h2>
+        <div class="home-actions">
+            <button class="play-button" type="button" onclick="startGame()">PLAY</button>
+            <button class="credits-button" type="button" aria-expanded="false" aria-controls="homeCredits" onclick="toggleCredits()">CREDITS</button>
+        </div>
+        <div class="home-credits hidden" id="homeCredits">
+            Made by Elliot Hernandez<br>
+            Lord of the Flies Final Project<br>
+            December 18th 2026
+        </div>
+    </section>
+    <div class="panel hidden" id="statusPanel">
+        <h2>YOUR SURVIVAL STATUS</h2>
+        <div class="stats" id="stats"></div>
+    </div>
+    <div class="panel hidden" id="game">
+        <div class="game-toolbar">
+            <div>
+                <div class="chapter-label" id="chapterNumber">PROLOGUE</div>
+                <h2 id="chapterTitle">THE CRASH</h2>
+            </div>
+            <button class="settings-toggle" id="settingsToggle" type="button" aria-expanded="false" aria-controls="gameSettings" onclick="toggleSettings()">SETTINGS +</button>
+        </div>
+        <section class="game-settings hidden" id="gameSettings" aria-label="Game settings">
+            <label class="setting-group" for="typingSpeed">
+                Typing speed
+                <select id="typingSpeed" onchange="updateTypingSpeed(this.value)">
+                    <option value="slow">Slow</option>
+                    <option value="normal" selected>Normal</option>
+                    <option value="fast">Fast</option>
+                </select>
+            </label>
+            <label class="setting-group" for="storySize">
+                Story text size
+                <select id="storySize" onchange="updateStorySize(this.value)">
+                    <option value="small">Small</option>
+                    <option value="normal" selected>Normal</option>
+                    <option value="large">Large</option>
+                </select>
+            </label>
+            <label class="setting-group setting-audio" for="settingsSound">
+                Sound
+                <input id="settingsSound" type="checkbox" onchange="setSoundEnabled(this.checked)">
+            </label>
+        </section>
+        <div class="story" id="story"></div>
+        <div class="feedback" id="feedback"></div>
+        <button class="skip-typing hidden" id="skipGameTyping" type="button" onclick="skipTyping()">SKIP TYPING</button>
+        <div class="choices" id="choices"></div>
+    </div>
+    <div class="panel hidden suspense-screen" id="suspense" role="status" aria-live="polite">
+        <div class="chapter-label">THE FINAL MOMENT</div>
+        <div class="suspense-message">WHAT HAPPENS NEXT<span class="suspense-dots">...</span></div>
+    </div>
+    <div class="panel hidden" id="ending">
+        <div class="chapter-label">YOUR STORY ENDS HERE</div>
+        <h2 id="endingTitle"></h2>
+        <div class="story" id="endingText"></div>
+        <button class="skip-typing hidden" id="skipEndingTyping" type="button" onclick="skipTyping()">SKIP TYPING</button>
+        <button class="restart" onclick="restartGame()">
+            PLAY AGAIN
+        </button>
+    </div>
+</div>
+<footer>
+    Inspired by the novel <em>Lord of the Flies</em>
+</footer>
+<script>
+let stats = {
+    health: 75,
+    food: 70,
+    trust: 65,
+    signal: 10
+};
+let chapter = 0;
+let audioContext = null;
+let ambientSource = null;
+let ambientGain = null;
+let soundEnabled = false;
+let activeTyping = null;
+let typingSpeedMultiplier = 1;
+function enableSound() {
+    if (!audioContext) {
+        audioContext = new (window.AudioContext || window.webkitAudioContext)();
+    }
+    if (audioContext.state === "suspended") {
+        audioContext.resume();
+    }
+    soundEnabled = true;
+    document.getElementById("soundControl").textContent = "SOUND ON";
+    document.getElementById("settingsSound").checked = true;
+    startAmbientSound();
+}
+function toggleSound() {
+    setSoundEnabled(!soundEnabled);
+}
+function setSoundEnabled(enabled) {
+    if (enabled) {
+        enableSound();
+    } else {
+        soundEnabled = false;
+        document.getElementById("soundControl").textContent = "SOUND OFF";
+        document.getElementById("settingsSound").checked = false;
+        if (ambientGain) {
+            ambientGain.gain.setTargetAtTime(0, audioContext.currentTime, 0.08);
+        }
+    }
+}
+function startAmbientSound() {
+    if (ambientSource) {
+        if (ambientGain) {
+            ambientGain.gain.setTargetAtTime(0.075, audioContext.currentTime, 0.2);
+        }
+        return;
+    }
+    const buffer = audioContext.createBuffer(
+        1,
+        audioContext.sampleRate * 3,
+        audioContext.sampleRate
+    );
+    const samples = buffer.getChannelData(0);
+    for (let i = 0; i < samples.length; i++) {
+        samples[i] = (Math.random() * 2 - 1) * 0.35;
+    }
+    ambientSource = audioContext.createBufferSource();
+    ambientSource.buffer = buffer;
+    ambientSource.loop = true;
+    const filter = audioContext.createBiquadFilter();
+    filter.type = "lowpass";
+    filter.frequency.value = 420;
+    ambientGain = audioContext.createGain();
+    ambientGain.gain.value = 0.075;
+    ambientSource.connect(filter);
+    filter.connect(ambientGain);
+    ambientGain.connect(audioContext.destination);
+    ambientSource.start();
+}
+function playFailureSound() {
+    if (!soundEnabled || !audioContext) return;
+    [196, 164.81, 130.81].forEach((frequency, index) => {
+        const oscillator = audioContext.createOscillator();
+        const gain = audioContext.createGain();
+        const start = audioContext.currentTime + index * 0.35;
+        oscillator.type = "sawtooth";
+        oscillator.frequency.setValueAtTime(frequency, start);
+        oscillator.frequency.exponentialRampToValueAtTime(
+            frequency * 0.72,
+            start + 0.5
+        );
+        gain.gain.setValueAtTime(0.09, start);
+        gain.gain.exponentialRampToValueAtTime(0.001, start + 0.5);
+        oscillator.connect(gain);
+        gain.connect(audioContext.destination);
+        oscillator.start(start);
+        oscillator.stop(start + 0.5);
+    });
+}
+function playSuspenseSound() {
+    if (!soundEnabled || !audioContext) return;
+    const start = audioContext.currentTime;
+    const lowTone = audioContext.createOscillator();
+    const roughTone = audioContext.createOscillator();
+    const lowGain = audioContext.createGain();
+    const roughGain = audioContext.createGain();
+    const filter = audioContext.createBiquadFilter();
+    lowTone.type = "triangle";
+    lowTone.frequency.setValueAtTime(73, start);
+    lowTone.frequency.exponentialRampToValueAtTime(46, start + 1.3);
+    roughTone.type = "sawtooth";
+    roughTone.frequency.setValueAtTime(97, start);
+    roughTone.frequency.exponentialRampToValueAtTime(61, start + 1.3);
+    filter.type = "lowpass";
+    filter.frequency.value = 190;
+    lowGain.gain.setValueAtTime(0.001, start);
+    lowGain.gain.exponentialRampToValueAtTime(0.055, start + 0.15);
+    lowGain.gain.exponentialRampToValueAtTime(0.001, start + 1.35);
+    roughGain.gain.setValueAtTime(0.001, start);
+    roughGain.gain.exponentialRampToValueAtTime(0.025, start + 0.2);
+    roughGain.gain.exponentialRampToValueAtTime(0.001, start + 1.35);
+    lowTone.connect(lowGain);
+    lowGain.connect(audioContext.destination);
+    roughTone.connect(filter);
+    filter.connect(roughGain);
+    roughGain.connect(audioContext.destination);
+    lowTone.start(start);
+    roughTone.start(start);
+    lowTone.stop(start + 1.35);
+    roughTone.stop(start + 1.35);
+}
+document.addEventListener("pointerdown", (event) => {
+    if (!event.target.closest("#soundControl")) {
+        enableSound();
+    }
+}, { once: true });
+document.addEventListener("keydown", () => {
+    enableSound();
+}, { once: true });
+function playTypeSound() {
+    if (!soundEnabled || !audioContext) return;
+    const oscillator = audioContext.createOscillator();
+    const gain = audioContext.createGain();
+    oscillator.type = "triangle";
+    oscillator.frequency.value = 180 + Math.random() * 45;
+    gain.gain.setValueAtTime(0.055, audioContext.currentTime);
+    gain.gain.exponentialRampToValueAtTime(
+        0.001,
+        audioContext.currentTime + 0.025
+    );
+    oscillator.connect(gain);
+    gain.connect(audioContext.destination);
+    oscillator.start();
+    oscillator.stop(audioContext.currentTime + 0.025);
+}
+function playButtonSound() {
+    if (!soundEnabled || !audioContext) return;
+    const oscillator = audioContext.createOscillator();
+    const gain = audioContext.createGain();
+    oscillator.type = "sine";
+    oscillator.frequency.setValueAtTime(620, audioContext.currentTime);
+    oscillator.frequency.exponentialRampToValueAtTime(
+        380,
+        audioContext.currentTime + 0.06
+    );
+    gain.gain.setValueAtTime(0.07, audioContext.currentTime);
+    gain.gain.exponentialRampToValueAtTime(
+        0.001,
+        audioContext.currentTime + 0.07
+    );
+    oscillator.connect(gain);
+    gain.connect(audioContext.destination);
+    oscillator.start();
+    oscillator.stop(audioContext.currentTime + 0.07);
+}
+document.addEventListener("click", (event) => {
+    if (event.target.closest("button")) {
+        playButtonSound();
+    }
+});
+function finishTyping(skipped) {
+    if (!activeTyping) return;
+    const typing = activeTyping;
+    clearInterval(typing.timer);
+    activeTyping = null;
+    if (skipped) {
+        typing.element.textContent = typing.text;
+    }
+    typing.element.classList.remove("typing-cursor");
+    if (typing.skipButton) {
+        typing.skipButton.classList.add("hidden");
+    }
+    if (typing.onComplete) {
+        typing.onComplete();
+    }
+}
+function skipTyping() {
+    finishTyping(true);
+}
+function startTypingTimer(typing) {
+    typing.timer = setInterval(() => {
+        typing.element.textContent += typing.text.charAt(typing.index);
+        if (typing.index % 3 === 0) playTypeSound();
+        typing.index++;
+        if (typing.index >= typing.text.length) {
+            finishTyping(false);
+        }
+    }, Math.max(4, typing.baseSpeed * typingSpeedMultiplier));
+}
+function typeText(element, text, speed = 18, onComplete, skipButton = document.getElementById("skipGameTyping")) {
+    if (activeTyping) {
+        clearInterval(activeTyping.timer);
+        activeTyping.element.classList.remove("typing-cursor");
+        if (activeTyping.skipButton) {
+            activeTyping.skipButton.classList.add("hidden");
+        }
+    }
+    element.textContent = "";
+    element.classList.add("typing-cursor");
+    const typing = {
+        element: element,
+        text: text,
+        index: 0,
+        timer: null,
+        baseSpeed: speed,
+        onComplete: onComplete,
+        skipButton: skipButton
+    };
+    activeTyping = typing;
+    if (skipButton) {
+        skipButton.classList.remove("hidden");
+    }
+    startTypingTimer(typing);
+}
+const chapters = [
+{
+    number: "CHAPTER 1",
+    title: "STRANDED",
+    story: `You wake up on a beach.
+
+The plane is gone. Pieces of metal and luggage are spread across the sand. There are no adults nearby, and no one is sure how to get help.
+
+A few students are watching you. Jack walks over and says, "We need to make a plan."
+
+Ralph wants everyone to work together. Jack wants to go into the jungle.
+
+What do you do?`,
+    choices: [
+        {
+            text: "Help Ralph organize the survivors.",
+            effects: {trust: 15, health: 0, food: 0, signal: 5},
+            result: "Ralph is glad you helped. The group starts to organize into teams."
+        },
+        {
+            text: "Follow Jack into the jungle to explore.",
+            effects: {trust: -5, health: -5, food: 5, signal: 0},
+            result: "Jack is happy you came. You find some useful plants, but the jungle makes you nervous."
+        },
+        {
+            text: "Stay on the beach and search the wreckage.",
+            effects: {trust: 0, health: 5, food: 5, signal: 10},
+            result: "You find food and pieces of metal that could help make a rescue signal."
+        }
+    ]
+},
+{
+    number: "CHAPTER 2",
+    title: "THE FIRST NIGHT",
+    story: `The sun is starting to go down.
+
+The younger students are scared of the noises coming from the jungle. Everyone is tired and cold.
+
+Jack wants to go hunt for food. Ralph thinks everyone should build shelters first.
+
+Some of the students look at you to decide.
+
+What should you do?`,
+    choices: [
+        {
+            text: "Build shelters before it gets dark.",
+            effects: {health: 10, food: -5, trust: 10, signal: 0},
+            result: "Everyone helps build shelters. It is not warm, but you have a place to sleep."
+        },
+        {
+            text: "Go hunting with Jack.",
+            effects: {health: -10, food: 20, trust: -5, signal: 0},
+            result: "Jack and you find food. The trip takes a long time, and you are tired."
+        },
+        {
+            text: "Build a large fire on the beach.",
+            effects: {health: -5, food: -5, trust: 5, signal: 20},
+            result: "The fire keeps you warm and may show a ship where you are."
+        }
+    ]
+},
+{
+    number: "CHAPTER 3",
+    title: "FEAR IN THE JUNGLE",
+    story: `A few days have passed.
+
+Food is getting harder to find. The group is starting to argue more.
+
+One of the younger students says he saw something moving in the jungle.
+
+Jack thinks it is a dangerous animal. Ralph says it was probably just a mistake.
+
+That night, you hear a strange noise near the trees.
+
+Do you investigate, stay near the others, or try to stop the argument?`,
+    choices: [
+        {
+            text: "Enter the jungle and investigate the noise.",
+            effects: {health: -15, food: 5, trust: 5, signal: 0},
+            result: "You find that the noise came from falling branches. It earns you respect, but you get hurt."
+        },
+        {
+            text: "Stay with the younger students and protect them.",
+            effects: {health: 5, food: -5, trust: 20, signal: 0},
+            result: "The younger students feel safer with you. They start trusting you more."
+        },
+        {
+            text: "Confront Jack and Ralph about their fighting.",
+            effects: {health: 0, food: 0, trust: 10, signal: 5},
+            result: "You calm Jack and Ralph for now. The group agrees to focus on staying alive."
+        }
+    ]
+},
+{
+    number: "CHAPTER 4",
+    title: "THE DIVISION",
+    story: `It has been a few weeks since the crash.
+
+The group is split. Jack has made his own group and cares mostly about hunting.
+
+Ralph wants everyone to keep the signal fire going so ships will see it.
+
+Simon has not been seen since the storm. People change the subject when you ask about him. Later, you find Piggy's glasses broken near the rocks. Nobody says where he is.
+
+One night, Jack comes to you.
+
+"Come with us," he says. "We do not need Ralph telling us what to do."
+
+What do you do?`,
+    choices: [
+        {
+            text: "Stay with Ralph and keep the rescue fire burning.",
+            effects: {health: 0, food: -10, trust: 15, signal: 25},
+            result: "Ralph is glad you stayed. Your group keeps the fire going, but food is getting low."
+        },
+        {
+            text: "Join Jack's group and focus on hunting.",
+            effects: {health: 5, food: 25, trust: -20, signal: -10},
+            result: "Jack welcomes you. There is more food, but no one pays much attention to rescue."
+        },
+        {
+            text: "Try to reunite both groups.",
+            effects: {health: -5, food: -5, trust: 20, signal: 5},
+            result: "A few students agree to work together. The argument is not over, but it is better."
+        }
+    ]
+},
+{
+    number: "CHAPTER 5",
+    title: "THE FINAL DECISION",
+    story: `Everyone is tired and hungry.
+
+Jack and Ralph still do not agree. The signal fire has gone out.
+
+You hear shouting near the beach. When you look at the ocean, you think you see a ship far away.
+
+It may be your last chance to get help.
+
+What will you do?`,
+    choices: [
+        {
+            text: "Gather everyone and rebuild the rescue fire.",
+            ending: "rescue"
+        },
+        {
+            text: "Challenge Jack and take control of the island.",
+            ending: "leader"
+        },
+        {
+            text: "Abandon the group and disappear into the jungle.",
+            ending: "lost"
+        }
+    ]
+}
+];
+function updateStats() {
+    const statNames = [
+        ["health", "HEALTH"],
+        ["food", "FOOD"],
+        ["trust", "GROUP TRUST"],
+        ["signal", "RESCUE SIGNAL"]
+    ];
+    document.getElementById("stats").innerHTML =
+        statNames.map(([key, name]) => `
+            <div class="stat">
+                <div class="stat-name">${name}</div>
+                <div class="bar">
+                    <div class="fill"
+                         style="width:${stats[key]}%">
+                    </div>
+                </div>
+                <div class="stat-value">${stats[key]}/100</div>
+            </div>
+        `).join("");
+}
+function loadChapter() {
+    if (chapter >= chapters.length) {
+        determineEnding();
+        return;
+    }
+    const current = chapters[chapter];
+    document.getElementById("chapterNumber").textContent =
+        current.number;
+    document.getElementById("chapterTitle").textContent =
+        current.title;
+    document.getElementById("feedback").textContent = "";
+    const choices = document.getElementById("choices");
+    choices.innerHTML = "";
+    typeText(document.getElementById("story"), current.story, 18, () => {
+        current.choices.forEach((choice) => {
+            const button = document.createElement("button");
+            button.textContent = choice.text;
+            button.onclick = () => makeChoice(choice);
+            choices.appendChild(button);
+        });
+    });
+    updateStats();
+    document.getElementById("game").scrollIntoView({
+        behavior: "smooth",
+        block: "start"
+    });
+}
+function makeChoice(choice) {
+    if (choice.ending) {
+        determineEnding(choice.ending);
+        return;
+    }
+    for (let key in choice.effects) {
+        stats[key] += choice.effects[key];
+        stats[key] = Math.max(0, Math.min(100, stats[key]));
+    }
+    typeText(document.getElementById("feedback"), choice.result, 12);
+    updateStats();
+    const buttons = document.querySelectorAll("#choices button");
+    buttons.forEach(button => button.disabled = true);
+    const nextButton = document.createElement("button");
+    nextButton.textContent = "CONTINUE TO NEXT CHAPTER →";
+    nextButton.onclick = () => {
+        chapter++;
+        loadChapter();
+    };
+    document.getElementById("choices").appendChild(nextButton);
+}
+function determineEnding(forcedEnding) {
+    document.getElementById("game").classList.add("hidden");
+    document.getElementById("statusPanel").classList.add("hidden");
+    document.getElementById("suspense").classList.remove("hidden");
+    playSuspenseSound();
+    document.getElementById("suspense").scrollIntoView({
+        behavior: "smooth",
+        block: "center"
+    });
+    const endingScreen = document.getElementById("ending");
+    endingScreen.classList.add("hidden");
+    let endingTitle = "";
+    let endingText = "";
+    if (forcedEnding === "rescue") {
+        if (stats.signal >= 25 && stats.trust >= 15 && stats.health >= 10) {
+            endingTitle = "ENDING 1: RESCUED";
+            endingText = `You get the other survivors to help rebuild the fire.
+
+It takes most of the day, but you keep it burning.
+
+Then someone points at the ocean. A ship is coming closer.
+
+The rescue team takes everyone aboard.
+
+As the island gets smaller behind you, you are finally sure you are going home.
+
+YOU MADE IT HOME.`;
+        } else {
+            endingTitle = "ENDING 3: LOST FOREVER";
+            endingText = `You try to rebuild the fire, but the group is too tired and divided.
+
+The fire goes out before anyone on a ship can see it.
+
+Days pass. Food gets harder to find, and people begin to leave in different directions.
+
+No one comes to rescue you.
+
+YOU WERE NEVER FOUND.`;
+        }
+    } else if (forcedEnding === "leader") {
+        if (stats.health >= 20 && stats.food >= 15 && stats.trust >= 20) {
+            endingTitle = "ENDING 2: THE NEW LEADER";
+            endingText = `You challenge Jack and tell everyone that the fighting needs to stop.
+
+After a long argument, the other survivors choose you to lead.
+
+You become the new leader.
+
+The group has food and shelter, but the rescue fire is forgotten.
+
+As you look at the ocean, you wonder if you made the right choice.
+
+YOU RULE THE ISLAND.`;
+        } else {
+            endingTitle = "ENDING 3: LOST FOREVER";
+            endingText = `You challenge Jack, but he refuses to step aside.
+
+The group begins fighting again, and nobody listens to you.
+
+There is little food and no working rescue signal.
+
+Eventually, everyone goes in a different direction.
+
+YOU WERE NEVER FOUND.`;
+        }
+    } else {
+        endingTitle = "ENDING 3: LOST FOREVER";
+        endingText = `You leave the group and go deeper into the jungle.
+
+At first, you think you can survive by yourself.
+
+Soon, the trees start to look the same. You lose track of the beach and run out of supplies.
+
+You try to find your way back, but you cannot.
+
+You sit under a tree as the sun goes down.
+
+YOU WERE NEVER FOUND.`;
+    }
+    updateStats();
+    setTimeout(() => {
+        document.getElementById("suspense").classList.add("hidden");
+        endingScreen.classList.remove("hidden");
+        document.getElementById("endingTitle").textContent = endingTitle;
+        if (endingTitle.startsWith("ENDING 3")) {
+            playFailureSound();
+        }
+        typeText(
+            document.getElementById("endingText"),
+            endingText,
+            14,
+            null,
+            document.getElementById("skipEndingTyping")
+        );
+    }, 1500);
+}
+function restartGame() {
+    stats = {
+        health: 75,
+        food: 70,
+        trust: 65,
+        signal: 10
+    };
+    chapter = 0;
+    document.getElementById("ending").classList.add("hidden");
+    document.getElementById("game").classList.remove("hidden");
+    document.getElementById("statusPanel").classList.remove("hidden");
+    loadChapter();
+}
+function toggleCredits() {
+    const credits = document.getElementById("homeCredits");
+    const button = document.querySelector(".credits-button");
+    const isOpening = credits.classList.contains("hidden");
+    credits.classList.toggle("hidden");
+    button.setAttribute("aria-expanded", isOpening);
+}
+function toggleSettings() {
+    const settings = document.getElementById("gameSettings");
+    const button = document.getElementById("settingsToggle");
+    const isOpening = settings.classList.contains("hidden");
+    settings.classList.toggle("hidden");
+    button.setAttribute("aria-expanded", isOpening);
+    button.textContent = isOpening ? "SETTINGS -" : "SETTINGS +";
+}
+function updateTypingSpeed(value) {
+    const multipliers = {slow: 1.6, normal: 1, fast: 0.5};
+    if (!Object.prototype.hasOwnProperty.call(multipliers, value)) {
+        throw new RangeError("Unknown typing speed setting.");
+    }
+    typingSpeedMultiplier = multipliers[value];
+    if (activeTyping) {
+        clearInterval(activeTyping.timer);
+        startTypingTimer(activeTyping);
+    }
+}
+function updateStorySize(value) {
+    if (!["small", "normal", "large"].includes(value)) {
+        throw new RangeError("Unknown story text size setting.");
+    }
+    document.body.dataset.storySize = value;
+}
+function startGame() {
+    enableSound();
+    document.body.classList.remove("home-mode");
+    document.getElementById("homeScreen").classList.add("hidden");
+    document.getElementById("statusPanel").classList.remove("hidden");
+    document.getElementById("game").classList.remove("hidden");
+    loadChapter();
+}
+</script>
+</body>
+</html>
